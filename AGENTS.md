@@ -4,7 +4,7 @@ Instructions for coding agents working in this repository. Setup and contributor
 
 ## What this repo is
 
-About 990 standalone React samples for Ignite UI for React, plus an Astro site (the samples browser) that builds them all into one static site. The site is deployed to https://www.infragistics.com/react-demos, and the product docs embed its pages and read its code-viewer JSON, so URLs and output files are a public contract.
+About 1,040 React samples for Ignite UI for React, plus an Astro site (the samples browser) that builds them all into one static site. The site is deployed to https://www.infragistics.com/react-demos, and the product docs embed its pages and read its code-viewer JSON, so URLs and output files are a public contract.
 
 Branch from and target `vnext`, which deploys to staging. `master` deploys to production.
 
@@ -12,7 +12,7 @@ Branch from and target `vnext`, which deploys to staging. `master` deploys to pr
 
 | Path | Contents |
 |------|----------|
-| `samples/<group>/<component>/<name>/` | One sample, a standalone Vite project. Its `package.json` is what makes it a sample. |
+| `samples/<group>/<component>/<name>/` | One sample: `src/index.tsx`, which is what makes it a sample, and the files it imports. No `package.json`, `tsconfig.json` or `README.md`; see [Project files](#project-files). |
 | `src/pages/[...slug].astro` | The page for each sample: puts its CSS in `<head>`, then lazy-loads and mounts its default export |
 | `src/pages/index.astro`, `src/pages/nav.json.ts`, `src/scripts/nav.ts` | Index and sidebar, built from folder names (there is no registry) |
 | `src/pages/samples/[...slug].astro` | Redirects old `/samples/<slug>` URLs |
@@ -23,18 +23,17 @@ Branch from and target `vnext`, which deploys to staging. `master` deploys to pr
 
 Build output is git-ignored and regenerated: `dist/`, `public/code-viewer/`, `public/ig-themes/`, `.astro/`. Don't edit or commit it.
 
-## Generated and hand-maintained samples
+## Project files
 
-About 560 samples, mostly charts, gauges, maps and grids, are exported from [igniteui-xplat-examples](https://github.com/IgniteUI/igniteui-xplat-examples). The next export overwrites edits made here. Check before editing a sample:
+A sample runs in the samples browser (`npm run dev`), which needs no per-sample project files. The docs open it in StackBlitz as a standalone Vite project, built from the code-viewer JSON. `npm run generate:code-viewer` creates that project's files:
 
-```bash
-curl -s -o /dev/null -w "%{http_code}\n" \
-  https://raw.githubusercontent.com/IgniteUI/igniteui-xplat-examples/main/samples/<group>/<component>/<name>.json
-# 200: generated   404: hand-maintained
-```
+- `package.json`: the packages the sample imports, plus the Ignite UI packages they need alongside (declared peers, and the optional peers listed in `SUBPATH_PEERS`). Versions come from `scripts/lib/versions.js` and the root `package.json`, so a package a sample imports must be a root dependency.
+- `tsconfig.json`: the compiler options of `tsconfig.samples.json`, which `check:samples` uses.
+- `index.html` and `vite.config.js`: the templates in `scripts/lib/templates.js`, or the sample's own copy when it has one. Keep an own copy only when the sample needs a different one: a Tailwind or Sass `vite.config.js`, or an `index.html` with an extra stylesheet or attribute.
 
-- **Generated**: change the source in igniteui-xplat-examples (the sample's JSON, or `code-gen-library` for data sources and handlers). Patch the sample here as well only when the fix can't wait for the next export, and say so in the PR. Don't restyle generated code (class components, `IgrXxxModule.register()`, `render(): JSX.Element`); it is the generator's output.
-- **Hand-maintained**: function components with hooks, the strict `tsconfig.json` from `npm run add:sample`, and no `register()` calls for `igniteui-react` components, which no longer need them.
+## Older samples
+
+All samples are maintained here. About 560, mostly charts, gauges, maps and grids, were exported from igniteui-xplat-examples, which is no longer used. They use class components, `IgrXxxModule.register()` and `render(): JSX.Element`. Leave that style as it is unless you are rewriting the sample; new samples use function components with hooks and no `register()` calls for `igniteui-react` components, which no longer need them.
 
 ## The sample contract
 
@@ -51,9 +50,9 @@ curl -s -o /dev/null -w "%{http_code}\n" \
 
 ## Changing things
 
-- Start a new sample with `npm run add:sample <group>/<component>/<name>`, not by copying a folder; the templates in `scripts/lib/templates.js` are current, and old folders carry outdated config.
-- Never edit versions in a `package.json` by hand. Change `scripts/lib/versions.js`, then run `npm run update:ig && npm install` and commit every changed `package.json` and `package-lock.json`.
-- Don't add `.eslintrc.js`, `sandbox.config.json` or `.devcontainer/` to samples, and don't add CodeSandbox links to READMEs. They were removed on purpose.
+- Start a new sample with `npm run add:sample <group>/<component>/<name>`, not by copying a folder; it creates `src/index.tsx` and `src/index.css` from the templates in `scripts/lib/templates.js`.
+- Never edit versions in the root `package.json` by hand. Change `scripts/lib/versions.js`, then run `npm run update:ig && npm install` and commit `package.json` and `package-lock.json`.
+- Don't add `package.json`, `tsconfig.json`, `README.md`, `.eslintrc.js`, `sandbox.config.json` or `.devcontainer/` to samples. They were removed on purpose.
 - Files use LF line endings (`.gitattributes`). Match the indentation of the file you edit: most samples use 4 spaces; the site, scripts and tests use 2.
 
 ## Checks
@@ -61,7 +60,7 @@ curl -s -o /dev/null -w "%{http_code}\n" \
 CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs these on every PR to `vnext` and `master`. Run them before you call a change done:
 
 ```bash
-npm run update:ig && git diff --exit-code -- package.json 'samples/**/package.json'   # versions in sync
+npm run update:ig && git diff --exit-code -- package.json   # versions in sync
 npm run check                           # astro check of src/ and tests/
 npm run check:samples                   # type-check every sample, ~30 s
 BASE_PATH=/react-demos npm run build    # the deployed shape, ~2 min
@@ -69,7 +68,7 @@ BASE_PATH=/react-demos npm run test:smoke
 ```
 
 - For a change confined to samples, the quick loop is `npm run check:samples`, then `npm run dev` and opening `http://localhost:4200/<group>/<component>/<name>` with no console errors. Run the full build and smoke tests before opening the PR, and always when you touch `src/`, `astro.config.mjs`, `public/` or `scripts/`.
-- `check:samples` fails on any type error in a published sample. Fix the error; don't unpublish a sample to silence it. The one exception is a generated sample: fix it in igniteui-xplat-examples, and list it with its error in `scripts/lib/skip-type-check.json` until the export brings the fix, then remove it.
+- `check:samples` fails on any type error in a published sample. Fix the error; don't unpublish a sample to silence it, and don't add a sample to `scripts/lib/skip-type-check.json`. That file lists samples with known errors from before the export was retired; fix them here and remove them from the list.
 - The smoke tests need a build made with the same `BASE_PATH`, and Chromium: `npx playwright install --only-shell chromium`.
 - In Git Bash on Windows, `BASE_PATH=/react-demos` is rewritten into a Windows path and the build fails. Prefix the command with `MSYS_NO_PATHCONV=1`, or set the variable in PowerShell.
 

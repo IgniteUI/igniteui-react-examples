@@ -92,7 +92,7 @@ test('deep link shows no nav sidebar', async ({ page }) => {
 
 test.describe('old URLs', () => {
   test('/samples/<slug> redirects and keeps the sidebar', async ({ page }) => {
-    // README and docs links still use the previous browser's /samples/ prefix,
+    // The root README and docs links still use the previous browser's /samples/ prefix,
     // which always showed the sidebar.
     await page.goto(at('/samples/grids/grid/overview'));
 

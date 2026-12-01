@@ -6,10 +6,10 @@
  * (matches what the docs site embeds)
  *
  * Why NOT /samples/{slug}:
- *   The repo has a `samples/` directory where every sample has a package.json
- *   and an index.html. In dev, Vite would serve a request for /samples/{slug}
- *   from that folder instead of this route. /samples/{slug} is kept only as a
- *   redirect (pages/samples/[...slug].astro).
+ *   The repo has a `samples/` directory with a folder per sample. In dev, Vite
+ *   would serve a request for /samples/{slug} from that folder instead of this
+ *   route. /samples/{slug} is kept only as a redirect
+ *   (pages/samples/[...slug].astro).
  */
 import SampleLayout from '../layouts/SampleLayout.astro';
 import { SAMPLES } from '../utils/sample-index';

@@ -1,21 +1,19 @@
 #!/usr/bin/env node
 /**
- * update-ig.js: sync package versions across the repo.
+ * update-ig.js: sync the root package.json with lib/versions.js.
  *
- * Replaces `gulp updateIG`. Sets every package listed in lib/versions.js to
- * its target version, in the root package.json and in every sample, and
- * sorts dependency keys.
- *
- *   root package.json   ← SHARED
- *   samples/**          ← SHARED + TOOLING
+ * Replaces `gulp updateIG`. Sets every SHARED package in the root
+ * package.json to its target version and sorts dependency keys. Samples have
+ * no package.json; the code-viewer generator builds one per sample from the
+ * same versions.
  *
  * Usage: edit lib/versions.js, then `npm run update:ig && npm install`.
  */
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 
-import { REPO_ROOT, findSamples } from './lib/samples.js';
-import { SHARED, TOOLING } from './lib/versions.js';
+import { REPO_ROOT } from './lib/samples.js';
+import { SHARED } from './lib/versions.js';
 
 const SECTIONS = ['dependencies', 'devDependencies', 'peerDependencies'];
 const SCOPE = '@infragistics/';
@@ -74,18 +72,8 @@ async function updateFile(file, targets) {
 }
 
 async function run() {
-  const rootTargets = toTargets(SHARED);
-  const sampleTargets = toTargets([...SHARED, ...TOOLING]);
-
-  const samples = await findSamples('all');
-  const jobs = [
-    updateFile(path.join(REPO_ROOT, 'package.json'), rootTargets),
-    ...samples.map(s => updateFile(path.join(s.dir, 'package.json'), sampleTargets)),
-  ];
-
-  const results = await Promise.all(jobs);
-  const updated = results.filter(Boolean).length;
-  console.log(`\nUpdated ${updated} of ${jobs.length} package.json file(s).`);
+  const updated = await updateFile(path.join(REPO_ROOT, 'package.json'), toTargets(SHARED));
+  console.log(updated ? '\nUpdated package.json.' : '\npackage.json is up to date.');
 }
 
 run();

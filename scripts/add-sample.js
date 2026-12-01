@@ -12,7 +12,7 @@ import fsp from 'node:fs/promises';
 import path from 'node:path';
 
 import { SAMPLES_ROOT } from './lib/samples.js';
-import { TEMPLATES } from './lib/templates.js';
+import { SAMPLE_TEMPLATES, toNames } from './lib/templates.js';
 
 // group/component/name, each kebab-case.
 const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*(\/[a-z0-9]+(-[a-z0-9]+)*){2}$/;
@@ -20,20 +20,6 @@ const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*(\/[a-z0-9]+(-[a-z0-9]+)*){2}$/;
 function fail(message) {
   console.error(message);
   process.exit(1);
-}
-
-const toWords = s => s.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1));
-
-/** Names the templates need, e.g. "inputs/button/new-thing" → title "Button New Thing". */
-function toNames(slug) {
-  const [, component, name] = slug.split('/');
-
-  return {
-    slug,
-    title: [...toWords(component), ...toWords(name)].join(' '),
-    component: [...toWords(component), ...toWords(name)].join(''),
-    pkgName: `react-${component}-${name}`,
-  };
 }
 
 async function run() {
@@ -48,7 +34,7 @@ async function run() {
   }
 
   const names = toNames(slug);
-  for (const [file, template] of Object.entries(TEMPLATES)) {
+  for (const [file, template] of Object.entries(SAMPLE_TEMPLATES)) {
     const full = path.join(dir, file);
     await fsp.mkdir(path.dirname(full), { recursive: true });
     await fsp.writeFile(full, template(names));
