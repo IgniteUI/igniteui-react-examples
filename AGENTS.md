@@ -18,7 +18,6 @@ Branch from and target `vnext`, which deploys to staging. `master` deploys to pr
 | `src/pages/samples/[...slug].astro` | Redirects old `/samples/<slug>` URLs |
 | `astro.config.mjs` | Vite plugins the sample contract below depends on (their comments explain why), and legacy redirects |
 | `scripts/`, `scripts/lib/` | Repo scripts and their data: `versions.js`, `templates.js`, `unpublished.json`, `skip-type-check.json` |
-| `public/web.config` | IIS config, shipped at the root of the deployed site |
 | `tests/smoke/` | Playwright smoke tests against the production build |
 
 Build output is git-ignored and regenerated: `dist/`, `public/code-viewer/`, `public/ig-themes/`, `.astro/`. Don't edit or commit it.
@@ -75,8 +74,8 @@ BASE_PATH=/react-demos npm run test:smoke
 
 ## Deploy contract
 
-[.github/workflows/build-and-deploy.yml](.github/workflows/build-and-deploy.yml) builds `dist/` with `BASE_PATH=/react-demos`, zips its contents into `react-demos.zip` (artifact `react-demos-artifact`), and triggers IgniteUI/igniteui-actions, which syncs the zip into the IIS site folder and deletes every file the zip doesn't contain. Keep these in every build:
+[.github/workflows/build-and-deploy.yml](.github/workflows/build-and-deploy.yml) builds `dist/` with `BASE_PATH=/react-demos` and uploads it as the artifact `site-react-demos`. On `vnext` (staging) and `master` (production) it then dispatches `igniteui-samples-s3-cd` to IgniteUI/igniteui-actions, which uploads the build to S3 behind CloudFront and deletes every file the build no longer has. A CloudFront Function in igniteui-actions (`infra/cloudfront/samples-router.js`) does the routing. Keep these in every build:
 
-- `web.config` at the root of `dist/`, from `public/web.config`. It serves Astro's `<path>/index.html` for extensionless URLs.
+- Every page as `<path>/index.html`: the CloudFront Function serves it for the extensionless URL `<path>`.
 - A page per published sample at `/<group>/<component>/<name>`, plus the redirects from `/samples/<slug>` and `/<group>/<component>-<name>`.
 - `code-viewer/<group>/<component>/<name>.json` for every published sample, in the schema documented in `scripts/generate-code-viewer.js`. The docs code viewer and its StackBlitz export read these files.
