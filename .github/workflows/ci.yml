@@ -34,12 +34,12 @@ jobs:
       - name: npm ci
         run: npm ci
 
-      # Sample package.json files must match scripts/lib/versions.js;
-      # a hand-edited version would silently drift from every other sample.
+      # The root package.json must match scripts/lib/versions.js; the
+      # StackBlitz projects of the samples take their versions from both.
       - name: Package versions in sync
         run: |
           npm run update:ig
-          git diff --exit-code -- package.json 'samples/**/package.json'
+          git diff --exit-code -- package.json
 
       - name: Type check
         run: npm run check

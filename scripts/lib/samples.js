@@ -2,9 +2,9 @@
  * Sample discovery shared by the repo scripts.
  *
  * A sample is a directory exactly three levels below samples/ that holds a
- * package.json:
+ * src/index.tsx:
  *
- *   samples/<group>/<component>/<name>/package.json
+ *   samples/<group>/<component>/<name>/src/index.tsx
  *   e.g. samples/grids/grid/overview → slug "grids/grid/overview"
  */
 import { existsSync } from 'node:fs';
@@ -35,7 +35,7 @@ async function subdirs(dir) {
 
 /**
  * Samples sorted by slug.
- *   'all'       → every sample folder (version updates)
+ *   'all'       → every sample folder, UNPUBLISHED included
  *   'published' → without UNPUBLISHED (browser pages, code viewer)
  * @param {'all' | 'published'} scope
  * @returns {Promise<{ slug: string, dir: string }[]>}
@@ -57,5 +57,5 @@ export async function findSamples(scope) {
   return slugs
     .filter(slug => scope === 'all' || !UNPUBLISHED.has(slug))
     .map(slug => ({ slug, dir: path.join(SAMPLES_ROOT, slug) }))
-    .filter(s => existsSync(path.join(s.dir, 'package.json')));
+    .filter(s => existsSync(path.join(s.dir, 'src', 'index.tsx')));
 }

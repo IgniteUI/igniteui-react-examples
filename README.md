@@ -49,7 +49,7 @@ This repository contains over 900 examples on how to use [Ignite UI for React](h
 
 Browse all samples in the [React Samples Browser](https://www.infragistics.com/react-demos/samples/), or with documentation in the [React Help](https://infragistics.com/reactsite/components/general-getting-started.html).
 
-Each sample folder is also a standalone project with its own README, e.g. [./samples/charts/category-chart/overview/README.md](./samples/charts/category-chart/overview/README.md).
+To edit a sample in your browser, open it in the documentation and select **Edit in StackBlitz** under it.
 
 ## Setup
 
@@ -70,17 +70,7 @@ npm run dev
 
 Open [http://localhost:4200](http://localhost:4200). The index lists every component; the sidebar lists every sample. Samples compile on demand, so there is no copy or full build step, and edits to `samples/` reload in place.
 
-## Running an Individual Sample
-
-Every sample under `samples/{group}/{component}/{name}/` runs on its own:
-
-```bash
-cd samples/charts/category-chart/overview
-npm install
-npm start
-```
-
-Then open [http://localhost:4200](http://localhost:4200).
+To open one sample, go to its path, e.g. [http://localhost:4200/charts/category-chart/overview](http://localhost:4200/charts/category-chart/overview). Sample folders are not standalone projects; they hold only the sample's own files.
 
 ## Building for Production
 
@@ -89,7 +79,7 @@ npm run build
 npm run preview
 ```
 
-`npm run build` first copies the Ignite UI theme sheets to `public/ig-themes/` and generates `public/code-viewer/**/*.json` (the source tabs of the docs code viewer), then builds every sample page into `dist/`. `npm run preview` serves `dist/` on [http://localhost:4200](http://localhost:4200).
+`npm run build` first copies the Ignite UI theme sheets to `public/ig-themes/` and generates `public/code-viewer/**/*.json` (the source tabs of the docs code viewer, and the files of the StackBlitz project the docs open), then builds every sample page into `dist/`. `npm run preview` serves `dist/` on [http://localhost:4200](http://localhost:4200).
 
 The deployed site lives under a sub-path. Set `BASE_PATH` for both commands to reproduce it:
 
@@ -119,11 +109,12 @@ Use the same `BASE_PATH` for the build and the tests. CI builds and tests with `
    npm run add:sample inputs/button/new-thing
    ```
    The folder must be exactly `samples/{group}/{component}/{name}/`, with:
-   - `src/index.tsx`: `export default` the sample component, and end with the standalone mount (`root.render(<Sample />)`). The samples browser strips that mount and renders the default export itself; the build fails if either is missing.
-   - `index.html`: the standalone entry, `<div id="root">` only.
-   - `package.json`: dependencies for running standalone. Its presence is what adds the sample to the browser.
+   - `src/index.tsx`: `export default` the sample component, and end with the standalone mount (`root.render(<Sample />)`). The samples browser strips that mount and renders the default export itself; the build fails if either is missing. This file is what adds the sample to the browser.
+   - `src/index.css`, and any data or helper files the sample imports.
 
    Import theme and sample CSS from `src/index.tsx` (e.g. `import './index.css';`) so the page puts it in `<head>` at first paint.
+
+   Don't add `package.json`, `tsconfig.json`, `index.html` or `vite.config.js`. The StackBlitz project's files are generated with the code-viewer JSON, and `package.json` lists the packages the sample imports. A sample keeps its own `vite.config.js` or `index.html` only when it needs a different one, such as a Tailwind sample's `vite.config.js`.
 
 3. Start the dev server and verify:
    ```bash
@@ -141,16 +132,15 @@ Use the same `BASE_PATH` for the build and the tests. CI builds and tests with `
 
 ## Updating Ignite UI Package Versions
 
-Do **not** edit version strings in `package.json` files by hand; CI fails when a sample's versions drift from the list.
+Do **not** edit version strings in `package.json` by hand; CI fails when the root versions drift from the list.
 
-1. Update the versions in [./scripts/lib/versions.js](./scripts/lib/versions.js): `SHARED` applies to the root and every sample, `TOOLING` to samples only.
+1. Update the versions in [./scripts/lib/versions.js](./scripts/lib/versions.js): `SHARED` applies to the root `package.json` and the samples' StackBlitz projects, `TOOLING` to the StackBlitz projects only.
 2. Run from the repo root:
    ```bash
    npm run update:ig
    npm install
    ```
-3. Create and merge a pull request with the updated `package.json` files.
-4. Create a second pull request with the same versions in `/editor-templates/react/main-template/package.json` of the [igniteui-xplat-examples](https://github.com/IgniteUI/igniteui-xplat-examples) repository.
+3. Create and merge a pull request with the updated `package.json` and `package-lock.json`.
 
 ## Scripts Reference
 
@@ -161,10 +151,10 @@ Do **not** edit version strings in `package.json` files by hand; CI fails when a
 | `npm run preview` | Serve `dist/` on port 4200 |
 | `npm run test:smoke` | Run the Playwright smoke tests against the production build |
 | `npm run check` | Type-check `src/` and `tests/` with `astro check` |
-| `npm run check:samples` | Type-check every published sample, except the generated ones listed in `scripts/lib/skip-type-check.json` |
+| `npm run check:samples` | Fail on project files in sample folders, then type-check every published sample, except the generated ones listed in `scripts/lib/skip-type-check.json` |
 | `npm run add:sample` | Scaffold `samples/{group}/{component}/{name}/` |
-| `npm run update:ig` | Apply `scripts/lib/versions.js` to every `package.json` |
-| `npm run generate:code-viewer` | Regenerate `public/code-viewer/**/*.json` |
+| `npm run update:ig` | Apply `scripts/lib/versions.js` to the root `package.json` |
+| `npm run generate:code-viewer` | Regenerate `public/code-viewer/**/*.json`, including each sample's StackBlitz project files |
 | `npm run copy:themes` | Copy Ignite UI theme sheets to `public/ig-themes/` |
 
 ## Learn More

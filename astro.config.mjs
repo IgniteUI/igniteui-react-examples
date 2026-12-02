@@ -22,12 +22,13 @@ const SAMPLE_SOURCE_RE = /[\\/]samples[\\/].+[\\/]src[\\/][^\\/]+\.[jt]sx?$/;
  *   const root = ReactDOM.createRoot(document.getElementById('root'));
  *   root.render(<Sample/>);
  *
- * so it runs standalone. The `[...slug].astro` loader mounts the module's
+ * so it runs standalone, as the StackBlitz project the docs build from the
+ * code-viewer JSON. The `[...slug].astro` loader mounts the module's
  * default export itself, after the dynamic import resolves, so the page
  * controls when (and whether) a sample renders. Keeping the module-level
  * mount would render every sample twice into the same container. Stripping
- * it here (instead of editing 950+ samples, which igniteui-xplat-examples
- * generates) keeps each sample runnable standalone.
+ * it here, instead of removing it from 1,000+ samples, keeps each sample
+ * runnable standalone.
  *
  * A sample that does not match the contract fails the build: a silent miss
  * would be a double render or a blank page.

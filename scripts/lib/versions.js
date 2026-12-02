@@ -1,9 +1,13 @@
 /**
- * Package versions kept in sync by `npm run update:ig`.
+ * Package versions.
  *
- * SHARED  → the root package.json and every sample.
- * TOOLING → samples only. The root has its own toolchain (Astro,
- *           TypeScript 6) that standalone sample projects do not use.
+ * SHARED  → kept in sync in the root package.json by `npm run update:ig`.
+ * TOOLING → the toolchain of a standalone sample project. The root has its
+ *           own (Astro, TypeScript 6), which samples do not use.
+ *
+ * Samples have no package.json of their own. `npm run generate:code-viewer`
+ * builds one per sample for the docs StackBlitz export, with versions from
+ * TOOLING, then SHARED, then the root package.json.
  *
  * To switch a package to the licensed feed, prefix its name:
  *   { name: '@infragistics/igniteui-react-charts', version: '19.6.0' }
@@ -47,18 +51,12 @@ export const SHARED = [
 ];
 
 export const TOOLING = [
-  { name: "tslib", version: "^2.4.0" },
   { name: "typescript", version: "^5.9.3" },
-  { name: "@types/jest", version: "^30.0.0" },
-  { name: "@types/node", version: "^24.7.1" },
   { name: "@types/react", version: "^19.3.0" },
   { name: "@types/react-dom", version: "^19.3.0" },
   { name: "@vitejs/plugin-react", version: "^6.1.1" },
   { name: "vite", version: "^8.3.1" },
-  { name: "vitest", version: "^5.0.2" },
-  { name: "@vitest/browser", version: "^5.0.2" },
-  { name: "vitest-canvas-mock", version: "^1.2.0" },
-  { name: "eslint", version: "^8.33.0" },
-  { name: "eslint-config-react", version: "^1.1.7" },
-  { name: "eslint-plugin-react", version: "^7.20.0" },
+
+  // Tailwind samples, whose vite.config.js adds the plugin
+  { name: "@tailwindcss/vite", version: "^4.3.3" },
 ];
