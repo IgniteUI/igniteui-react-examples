@@ -12,8 +12,8 @@
  * same compiler options.
  *
  * Any type error fails the check. Skipped: samples in lib/unpublished.json,
- * as everywhere else, and in lib/skip-type-check.json, samples with known
- * errors that are still to be fixed.
+ * as everywhere else, and in lib/skip-type-check.json, generated samples
+ * whose fix has to land in igniteui-xplat-examples.
  */
 import path from 'node:path';
 import ts from 'typescript';

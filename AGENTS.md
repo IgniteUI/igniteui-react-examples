@@ -31,9 +31,22 @@ A sample runs in the samples browser (`npm run dev`), which needs no per-sample 
 - `tsconfig.json`: the compiler options of `tsconfig.samples.json`, which `check:samples` uses.
 - `index.html` and `vite.config.js`: the templates in `scripts/lib/templates.js`, or the sample's own copy when it has one. Keep an own copy only when the sample needs a different one: a Tailwind or Sass `vite.config.js`, or an `index.html` with an extra stylesheet or attribute.
 
-## Older samples
+`npm run check:samples` fails when a sample folder holds anything else, or an `index.html` or `vite.config.js` that matches the template.
 
-All samples are maintained here. About 560, mostly charts, gauges, maps and grids, were exported from igniteui-xplat-examples, which is no longer used. They use class components, `IgrXxxModule.register()` and `render(): JSX.Element`. Leave that style as it is unless you are rewriting the sample; new samples use function components with hooks and no `register()` calls for `igniteui-react` components, which no longer need them.
+## Generated and hand-maintained samples
+
+About 560 samples, mostly charts, gauges, maps and grids, are exported from [igniteui-xplat-examples](https://github.com/IgniteUI/igniteui-xplat-examples). The next export overwrites edits made here. Check before editing a sample:
+
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" \
+  https://raw.githubusercontent.com/IgniteUI/igniteui-xplat-examples/main/samples/<group>/<component>/<name>.json
+# 200: generated   404: hand-maintained
+```
+
+- **Generated**: change the source in igniteui-xplat-examples (the sample's JSON, or `code-gen-library` for data sources and handlers). Patch the sample here as well only when the fix can't wait for the next export, and say so in the PR. Don't restyle generated code (class components, `IgrXxxModule.register()`, `render(): JSX.Element`); it is the generator's output.
+- **Hand-maintained**: function components with hooks, and no `register()` calls for `igniteui-react` components, which no longer need them.
+
+An export brings only the sample's `src/`. The xplat React template is a full project, so if an export adds `package.json`, `tsconfig.json`, `index.html` or `vite.config.js` to a sample folder, delete them (`check:samples` lists them) and keep only a real override.
 
 ## The sample contract
 
@@ -62,13 +75,13 @@ CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs these on every PR
 ```bash
 npm run update:ig && git diff --exit-code -- package.json   # versions in sync
 npm run check                           # astro check of src/ and tests/
-npm run check:samples                   # type-check every sample, ~30 s
+npm run check:samples                   # sample folders, then type-check every sample, ~30 s
 BASE_PATH=/react-demos npm run build    # the deployed shape, ~2 min
 BASE_PATH=/react-demos npm run test:smoke
 ```
 
 - For a change confined to samples, the quick loop is `npm run check:samples`, then `npm run dev` and opening `http://localhost:4200/<group>/<component>/<name>` with no console errors. Run the full build and smoke tests before opening the PR, and always when you touch `src/`, `astro.config.mjs`, `public/` or `scripts/`.
-- `check:samples` fails on any type error in a published sample. Fix the error; don't unpublish a sample to silence it, and don't add a sample to `scripts/lib/skip-type-check.json`. That file lists samples with known errors from before the export was retired; fix them here and remove them from the list.
+- `check:samples` fails on project files in a sample folder (see [Project files](#project-files)), and on any type error in a published sample. Fix the error; don't unpublish a sample to silence it. The one exception is a generated sample: fix it in igniteui-xplat-examples, and list it with its error in `scripts/lib/skip-type-check.json` until the export brings the fix, then remove it.
 - The smoke tests need a build made with the same `BASE_PATH`, and Chromium: `npx playwright install --only-shell chromium`.
 - In Git Bash on Windows, `BASE_PATH=/react-demos` is rewritten into a Windows path and the build fails. Prefix the command with `MSYS_NO_PATHCONV=1`, or set the variable in PowerShell.
 
