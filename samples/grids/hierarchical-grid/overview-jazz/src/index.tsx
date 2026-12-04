@@ -212,7 +212,7 @@ const artistActionsTemplate = ({ cell }: IgrCellTemplateContext) => {
                 name={artist.Favorite ? 'favorite' : 'favorite_border'}
                 collection="material"
                 aria-label={`Favorite ${artist.Artist}`}
-                aria-pressed={String(artist.Favorite)}
+                aria-pressed={artist.Favorite ? 'true' : 'false'}
                 onClickCapture={(event) => {
                     keepFromGrid(event);
                     toggleFavorite(row.grid, row.key, artist);
@@ -279,7 +279,7 @@ const albumActionsTemplate = ({ cell }: IgrCellTemplateContext) => {
                 name={album.Favorite ? 'favorite' : 'favorite_border'}
                 collection="material"
                 aria-label={`Favorite ${album.Album}`}
-                aria-pressed={String(album.Favorite)}
+                aria-pressed={album.Favorite ? 'true' : 'false'}
                 onClickCapture={(event) => {
                     keepFromGrid(event);
                     toggleFavorite(row.grid, row.key, album);
