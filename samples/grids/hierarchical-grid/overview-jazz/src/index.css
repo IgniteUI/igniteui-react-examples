@@ -12,8 +12,10 @@
     --ig-icon-size: 18px;
 }
 
-.artist-search {
+/* The toolbar actions make their children flex containers, which shrinks the input box to its content. */
+igc-input.artist-search {
     --ig-size: var(--ig-size-small);
+    display: block;
     width: 280px;
 }
 
