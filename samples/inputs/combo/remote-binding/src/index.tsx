@@ -16,7 +16,9 @@ interface LogEntry {
     id: number;
     title: string;
     status: RequestStatus;
-    /** The short result on the right: "200 · 20 items · count 77", "pending…" or "cancelled". */
+    /** The HTTP status code of a finished request, shown in a badge. */
+    code?: number;
+    /** The short result on the right, after the code badge: "· 20 items", "pending…" or "cancelled". */
     result: string;
     /** The request URL. */
     detail: string;
@@ -95,17 +97,18 @@ export default function ComboRemoteBinding() {
             // A first page sets the total, and a next page adds to the loaded items.
             updateEntry(id, {
                 status: 'done',
-                result: `200 · ${items.length} ${items.length === 1 ? 'item' : 'items'}${startIndex ? '' : ` · count ${totalCount}`}`
+                code: status,
+                result: `· ${items.length} ${items.length === 1 ? 'item' : 'items'}`
             });
             if (!startIndex) {
                 setLoadedSearch(searchText);
             }
             return { items, totalCount };
         } catch (error) {
-            updateEntry(id, {
-                status: signal.aborted ? 'cancelled' : 'error',
-                result: signal.aborted ? 'cancelled' : status ? `${status} · failed` : 'failed'
-            });
+            // A request that got no response, such as a network error, has no status code to show.
+            updateEntry(id, signal.aborted
+                ? { status: 'cancelled', result: 'cancelled' }
+                : { status: 'error', code: status || undefined, result: status ? '' : 'failed' });
             throw error;
         } finally {
             if (id === latest.current) {
@@ -263,7 +266,14 @@ export default function ComboRemoteBinding() {
                         {log.map((entry) => (
                             <li className="log-entry" key={entry.id}>
                                 <span className="log-name">{entry.title}</span>
-                                <span className="log-result" data-status={entry.status}>{entry.result}</span>
+                                <span className="log-result" data-status={entry.status}>
+                                    {entry.code && (
+                                        <IgrBadge className="log-code" variant={entry.code < 400 ? 'success' : 'warning'}>
+                                            {entry.code}
+                                        </IgrBadge>
+                                    )}
+                                    {entry.result && <span>{entry.result}</span>}
+                                </span>
                                 <code className="log-detail">{entry.detail}</code>
                             </li>
                         ))}
