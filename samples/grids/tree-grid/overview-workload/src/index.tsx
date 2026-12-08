@@ -157,6 +157,31 @@ function deleteRow(row: IgrRowType): void {
     refreshTotals(grid);
 }
 
+/**
+ * Pins Name only while the grid is at least 600 px wide: on a narrower grid, such as on a phone, the pinned column
+ * would leave no room to scroll the others into view. The first state is set as the column initializes, so that the
+ * grid renders it from the start. After that, the pin changes only when the width crosses 600 px, so a pin or unpin
+ * from the toolbar stays until then, and in the next frame, once the grid has taken its new width. It sets the
+ * column that columnInit gives: after the toolbar has changed the column, the igc-column element ignores pinned.
+ */
+function pinNameWhileWide({ detail: column, target }: CustomEvent<IgrColumn>): void {
+    if (column.field !== 'Name') {
+        return;
+    }
+    const grid = target as IgrTreeGrid;
+    let wide = grid.offsetWidth >= 600;
+    column.pinned = wide;
+    new ResizeObserver(([entry]) => {
+        const isWide = entry.contentRect.width >= 600;
+        if (isWide !== wide) {
+            wide = isWide;
+            requestAnimationFrame(() => {
+                column.pinned = isWide;
+            });
+        }
+    }).observe(grid);
+}
+
 /** The Actions column holds only buttons, so it is left out of the exported file. */
 function excludeActions({ detail }: CustomEvent<IgrExporterEventArgsDetail>): void {
     const exporter = detail.exporter as any;
@@ -189,7 +214,7 @@ const nameTemplate = ({ cell }: IgrCellTemplateContext) => {
     return (
         <div className="name">
             {item.Photo
-                ? <IgrAvatar className="name__avatar" shape="rounded" src={item.Photo} alt="" />
+                ? <IgrAvatar className="name__avatar" shape="rounded" src={item.Photo} alt="" aria-hidden="true" />
                 : (
                     <IgrAvatar className="name__avatar name__avatar--group" shape="rounded" aria-hidden="true">
                         <IgrIcon className="name__icon" name={item.Icon!} collection="team-workload" />
@@ -210,10 +235,15 @@ const statusTemplate = ({ cell }: IgrCellTemplateContext) => (
     </div>
 );
 
+/**
+ * Screen readers read the projects as one line of text. The chips only show them: they are inert, and their labels
+ * are hidden as well, because Chrome still adds the text of an inert chip to the cell.
+ */
 const projectsTemplate = ({ cell }: IgrCellTemplateContext) => (
     <div className="projects">
+        <span className="projects__text">{cell.value}</span>
         {(cell.value as string).split(', ').map((project) => (
-            <IgrChip key={project} className="project-chip" outlined tabIndex={-1}>{project}</IgrChip>
+            <IgrChip key={project} className="project-chip" outlined inert><span aria-hidden="true">{project}</span></IgrChip>
         ))}
     </div>
 );
@@ -299,6 +329,7 @@ export default function TreeGridOverviewWorkload() {
                     moving
                     sortingOptions={singleSort}
                     sortingExpressions={sorting}
+                    onColumnInit={pinNameWhileWide}
                     onRowEditEnter={keepTotalsReadOnly}
                     onRowEditDone={({ detail }: CustomEvent<IgrGridEditDoneEventArgsDetail>) => refreshTotals(detail.owner as IgrTreeGrid)}
                 >
@@ -311,21 +342,23 @@ export default function TreeGridOverviewWorkload() {
                         </IgrGridToolbarActions>
                     </IgrGridToolbar>
 
-                    <IgrColumn field="Name" header="Name" width="324px" pinned sortable editable={false} bodyTemplate={nameTemplate} />
+                    <IgrColumn field="Name" header="Name" width="324px" sortable editable={false} bodyTemplate={nameTemplate} />
                     <IgrColumn field="Status" header="Status" width="139px" sortable editable={false} bodyTemplate={statusTemplate} />
                     <IgrColumn field="Projects" header="Projects" width="150px" sortable editable={false} bodyTemplate={projectsTemplate} />
-                    <IgrColumn field="Remote" header="Remote" dataType="boolean" width="104px" sortable editable={false} />
+                    <IgrColumn field="Remote" header="Remote" dataType="boolean" width="116px" sortable editable={false} />
                     <IgrColumn
                         field="Workload"
                         header="Workload"
+                        dataType="number"
+                        headerClasses="text-header"
                         width="176px"
                         sortable
                         editable={false}
                         formatter={formatPercent}
                         bodyTemplate={workloadTemplate}
                     />
-                    <IgrColumn field="Allocated" header="Allocated" dataType="number" width="116px" sortable editable formatter={formatHours} />
-                    <IgrColumn field="Capacity" header="Capacity" dataType="number" width="116px" sortable editable={false} formatter={formatHours} />
+                    <IgrColumn field="Allocated" header="Allocated" dataType="number" width="128px" sortable editable formatter={formatHours} />
+                    <IgrColumn field="Capacity" header="Capacity" dataType="number" width="128px" sortable editable={false} formatter={formatHours} />
                     <IgrColumn
                         field="WeeklyHours"
                         header="Weekly hours"
@@ -335,10 +368,12 @@ export default function TreeGridOverviewWorkload() {
                         formatter={formatWeeklyHours}
                         bodyTemplate={weeklyHoursTemplate}
                     />
-                    <IgrColumn field="Tasks" header="Tasks" dataType="number" width="96px" sortable editable={false} />
+                    <IgrColumn field="Tasks" header="Tasks" dataType="number" width="104px" sortable editable={false} />
                     <IgrColumn
                         field="Performance"
                         header="Performance"
+                        dataType="number"
+                        headerClasses="text-header"
                         width="164px"
                         sortable
                         editable={false}
