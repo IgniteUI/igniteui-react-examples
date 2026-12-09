@@ -402,15 +402,15 @@ export default function HierarchicalGridOverviewJazz() {
                         </IgrGridToolbarActions>
                     </IgrGridToolbar>
 
-                    <IgrColumn field="Artist" header="Artist" width="206px" sortable bodyTemplate={artistTemplate} />
+                    <IgrColumn field="Artist" header="Artist" minWidth="206px" sortable bodyTemplate={artistTemplate} />
                     <IgrColumn field="Style" header="Style" width="148px" sortable bodyTemplate={styleTemplate} />
-                    <IgrColumn field="Origin" header="Origin" width="188px" sortable />
-                    <IgrColumn field="Debut" header="Debut" width="112px" sortable />
+                    <IgrColumn field="Origin" header="Origin" minWidth="188px" sortable />
+                    <IgrColumn field="Debut" header="Debut" width="120px" sortable />
                     <IgrColumn field="Status" header="Status" width="124px" sortable bodyTemplate={statusTemplate} />
-                    <IgrColumn field="TourStart" header="Tour Dates" dataType="date" width="216px" sortable bodyTemplate={tourDatesTemplate} />
+                    <IgrColumn field="TourStart" header="Tour Dates" dataType="date" minWidth="216px" sortable bodyTemplate={tourDatesTemplate} />
                     <IgrColumn field="AlbumCount" header="Albums" dataType="number" width="132px" sortable />
-                    <IgrColumn field="GrammyWins" header="Grammy Awards" width="148px" filterable={false} bodyTemplate={grammyAwardsTemplate} />
-                    <IgrColumn field="MonthlyListeners" header="Monthly Listeners" width="184px" sortable formatter={formatListeners} bodyTemplate={monthlyListenersTemplate} />
+                    <IgrColumn field="GrammyWins" header="Grammy Awards" minWidth="160px" filterable={false} bodyTemplate={grammyAwardsTemplate} />
+                    <IgrColumn field="MonthlyListeners" header="Monthly Listeners" minWidth="200px" sortable formatter={formatListeners} bodyTemplate={monthlyListenersTemplate} />
                     <IgrColumn field="Rating" header="Rating" width="174px" sortable formatter={formatRating} bodyTemplate={ratingTemplate} />
                     <IgrColumn header="Actions" width="100px" filterable={false} bodyTemplate={artistActionsTemplate} />
 
@@ -424,13 +424,13 @@ export default function HierarchicalGridOverviewJazz() {
                         showExpandAll
                         sortingOptions={singleSort}
                     >
-                        <IgrColumn field="Album" header="Album" width="286px" sortable bodyTemplate={albumTemplate} />
+                        <IgrColumn field="Album" header="Album" minWidth="286px" sortable bodyTemplate={albumTemplate} />
                         <IgrColumn field="Released" header="Released" dataType="date" width="150px" sortable pipeArgs={dateFormat} />
                         <IgrColumn field="Award" header="Awards" width="190px" sortable bodyTemplate={awardTemplate} />
                         <IgrColumn field="Duration" header="Duration" dataType="number" width="130px" sortable formatter={(minutes: number) => `${minutes} min`} />
                         <IgrColumn field="Tracks" header="Tracks" dataType="number" width="120px" sortable />
                         <IgrColumn field="Rating" header="Rating" width="180px" sortable formatter={formatRating} bodyTemplate={ratingTemplate} />
-                        <IgrColumn field="Format" header="Format" width="210px" sortable bodyTemplate={formatTemplate} />
+                        <IgrColumn field="Format" header="Format" minWidth="210px" sortable bodyTemplate={formatTemplate} />
                         <IgrColumn
                             field="Price"
                             header="Price"
@@ -452,8 +452,8 @@ export default function HierarchicalGridOverviewJazz() {
                             sortingOptions={singleSort}
                         >
                             <IgrColumn field="Number" header="No." dataType="number" width="80px" sortable filterable={false} formatter={(trackNumber: number) => `#${trackNumber}`} />
-                            <IgrColumn field="Title" header="Title" width="210px" sortable bodyTemplate={titleTemplate} />
-                            <IgrColumn field="Composer" header="Composer" width="210px" sortable />
+                            <IgrColumn field="Title" header="Title" minWidth="210px" sortable bodyTemplate={titleTemplate} />
+                            <IgrColumn field="Composer" header="Composer" minWidth="210px" sortable />
                             <IgrColumn field="Type" header="Type" width="154px" sortable bodyTemplate={typeTemplate} />
                             <IgrColumn
                                 field="Duration"
