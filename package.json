@@ -22,7 +22,6 @@
     "check": "astro check",
     "check:samples": "node scripts/check-sample-files.js && node scripts/check-samples.js",
     "generate:code-viewer": "node scripts/generate-code-viewer.js",
-    "update:ig": "node scripts/update-ig.js",
     "test:smoke": "playwright test"
   },
   "dependencies": {

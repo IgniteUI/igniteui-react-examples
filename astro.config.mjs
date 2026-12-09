@@ -311,7 +311,7 @@ function sampleChunking() {
  * @param {string} base
  */
 async function legacyRedirects(base) {
-  const samples = await findSamples('published');
+  const samples = await findSamples();
   const entries = samples.map(({ slug }) => {
     const [group, component, name] = slug.split('/');
     return [`/${group}/${component}-${name}`, `${base}/${slug}`];

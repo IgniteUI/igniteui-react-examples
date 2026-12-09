@@ -132,15 +132,15 @@ Use the same `BASE_PATH` for the build and the tests. CI builds and tests with `
 
 ## Updating Ignite UI Package Versions
 
-Do **not** edit version strings in `package.json` by hand; CI fails when the root versions drift from the list.
+The root `package.json` holds the versions. The samples browser builds with them, and the samples' StackBlitz projects use them too.
 
-1. Update the versions in [./scripts/lib/versions.js](./scripts/lib/versions.js): `SHARED` applies to the root `package.json` and the samples' StackBlitz projects, `TOOLING` to the StackBlitz projects only.
-2. Run from the repo root:
+1. Install the new versions from the repo root, e.g.:
    ```bash
-   npm run update:ig
-   npm install
+   npm install igniteui-react@19.12.0 igniteui-react-grids@19.12.0
    ```
-3. Create and merge a pull request with the updated `package.json` and `package-lock.json`.
+2. Create and merge a pull request with the updated `package.json` and `package-lock.json`.
+
+The StackBlitz toolchain (TypeScript, Vite and its plugins, the React types) is not a root dependency, or has a different version there. Its versions are `TOOLING` in [./scripts/generate-code-viewer.js](./scripts/generate-code-viewer.js).
 
 ## Scripts Reference
 
@@ -153,7 +153,6 @@ Do **not** edit version strings in `package.json` by hand; CI fails when the roo
 | `npm run check` | Type-check `src/` and `tests/` with `astro check` |
 | `npm run check:samples` | Fail on project files in sample folders, then type-check every published sample, except the generated ones listed in `scripts/lib/skip-type-check.json` |
 | `npm run add:sample` | Scaffold `samples/{group}/{component}/{name}/` |
-| `npm run update:ig` | Apply `scripts/lib/versions.js` to the root `package.json` |
 | `npm run generate:code-viewer` | Regenerate `public/code-viewer/**/*.json`, including each sample's StackBlitz project files |
 | `npm run copy:themes` | Copy Ignite UI theme sheets to `public/ig-themes/` |
 

@@ -21,8 +21,8 @@
  * index.html and vite.config.js come from the sample folder when it has its
  * own, and from the templates otherwise. tsconfig.json takes its compiler
  * options from tsconfig.samples.json. package.json lists the packages the
- * sample imports, with the versions in lib/versions.js and the root
- * package.json.
+ * sample imports, at the versions in the root package.json; the toolchain
+ * comes from TOOLING below.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import fsp from 'node:fs/promises';
@@ -32,7 +32,6 @@ import ts from 'typescript';
 
 import { REPO_ROOT, findSamples } from './lib/samples.js';
 import { indexHtml, packageJson, toNames, tsconfig, viteConfig } from './lib/templates.js';
-import { SHARED, TOOLING } from './lib/versions.js';
 
 const OUTPUT_ROOT = path.join(REPO_ROOT, 'public', 'code-viewer');
 const MAIN_FILE = 'index.tsx';
@@ -62,16 +61,29 @@ const publicName = name => name.replace(SCOPE, '');
 const rootPkg = JSON.parse(readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8'));
 
 /**
- * Package → version. Later sources win: the root package.json (the versions
- * the samples browser builds with), then SHARED, then TOOLING, the sample
- * toolchain, which differs from the root's (e.g. TypeScript 5.9, not 6).
+ * The toolchain of a sample's StackBlitz project. The root package.json
+ * doesn't declare it, or declares a different version for the samples browser
+ * (TypeScript 6, where the projects use 5.9).
+ */
+const TOOLING = {
+  typescript: '^5.9.3',
+  '@types/react': '^19.3.0',
+  '@types/react-dom': '^19.3.0',
+  '@vitejs/plugin-react': '^6.1.1',
+  vite: '^8.3.1',
+  // Tailwind samples, whose vite.config.js adds the plugin
+  '@tailwindcss/vite': '^4.3.3',
+};
+
+/**
+ * Package → version: the root package.json, the versions the samples browser
+ * builds with, then TOOLING, which wins.
  */
 const VERSIONS = new Map(
   [
     ...Object.entries(rootPkg.dependencies ?? {}),
     ...Object.entries(rootPkg.devDependencies ?? {}),
-    ...SHARED.map(p => [p.name, p.version]),
-    ...TOOLING.map(p => [p.name, p.version]),
+    ...Object.entries(TOOLING),
   ].map(([name, version]) => [publicName(name), version]),
 );
 
@@ -94,7 +106,7 @@ function versionOf(name, slug) {
   }
   const installed = installedPackage(name);
   if (installed) {
-    warnings.add(`${name}: not in lib/versions.js or the root package.json; using ^${installed.version} (${slug})`);
+    warnings.add(`${name}: not in the root package.json or TOOLING; using ^${installed.version} (${slug})`);
     return `^${installed.version}`;
   }
   throw new Error(`imports ${name}, which is not installed; add it to the root package.json`);
@@ -298,7 +310,7 @@ async function write(sample) {
 async function run() {
   await fsp.rm(OUTPUT_ROOT, { recursive: true, force: true });
 
-  const samples = await findSamples('published');
+  const samples = await findSamples();
   const results = await Promise.allSettled(samples.map(write));
 
   // Report failures by slug; a missing src/index.tsx or an uninstalled

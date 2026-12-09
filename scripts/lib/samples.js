@@ -34,13 +34,10 @@ async function subdirs(dir) {
 }
 
 /**
- * Samples sorted by slug.
- *   'all'       → every sample folder, UNPUBLISHED included
- *   'published' → without UNPUBLISHED (browser pages, code viewer)
- * @param {'all' | 'published'} scope
+ * Published samples (without UNPUBLISHED), sorted by slug.
  * @returns {Promise<{ slug: string, dir: string }[]>}
  */
-export async function findSamples(scope) {
+export async function findSamples() {
   // Walk level by level instead of a recursive readdir, so installed
   // node_modules inside a sample (hundreds of MB) are never traversed.
   let slugs = [''];
@@ -55,7 +52,7 @@ export async function findSamples(scope) {
   }
 
   return slugs
-    .filter(slug => scope === 'all' || !UNPUBLISHED.has(slug))
+    .filter(slug => !UNPUBLISHED.has(slug))
     .map(slug => ({ slug, dir: path.join(SAMPLES_ROOT, slug) }))
     .filter(s => existsSync(path.join(s.dir, 'src', 'index.tsx')));
 }

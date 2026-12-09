@@ -9,6 +9,10 @@
  * drifts, and an `index.html` or `vite.config.js` that matches the template
  * silently counts as an override.
  *
+ * Create React App leftovers in `src/` fail it too: `react-app-env.d.ts`
+ * references react-scripts, which neither the samples browser nor the
+ * StackBlitz project installs, and the code viewer shows it as a tab.
+ *
  * Exports from igniteui-xplat-examples write a full project per sample, so
  * this catches an export that brings those files back.
  *
@@ -24,6 +28,9 @@ import { indexHtml, toNames, viteConfig } from './lib/templates.js';
 
 /** What may sit directly in a sample folder. */
 const ALLOWED = new Set(['src', 'index.html', 'vite.config.js']);
+
+/** Create React App files that don't belong anywhere in src/. */
+const CRA_FILES = new Set(['react-app-env.d.ts', 'setupTests.ts', 'reportWebVitals.ts', 'serviceWorker.ts']);
 
 /**
  * Template-equivalence for the two override files. The title and charset
@@ -71,6 +78,10 @@ function run() {
       add(slug, `${entry}${isDir ? '/' : ''} doesn't belong in a sample folder`);
       continue;
     }
+    if (entry === 'src' && CRA_FILES.has(path.posix.basename(file))) {
+      add(slug, `${file.slice(`samples/${slug}/`.length)} is a Create React App leftover; delete it`);
+      continue;
+    }
     if (entry in normalize) {
       const own = fs.readFileSync(path.join(REPO_ROOT, file), 'utf8');
       if (normalize[entry](own) === normalize[entry](template[entry](slug))) {
@@ -80,7 +91,8 @@ function run() {
   }
 
   if (problems.size) {
-    console.error('Sample folders hold only src/, plus index.html or vite.config.js when the sample needs a different one.');
+    console.error('Sample folders hold only src/, plus index.html or vite.config.js when the sample needs a different one,');
+    console.error('and src/ holds no Create React App files.');
     console.error('The StackBlitz project files are generated; see AGENTS.md, "Project files".\n');
     [...problems.keys()].sort().forEach(p => console.error(`  ${p}`));
     console.error(`\n${problems.size} problem(s).`);

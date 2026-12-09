@@ -34,18 +34,11 @@ jobs:
       - name: npm ci
         run: npm ci
 
-      # The root package.json must match scripts/lib/versions.js; the
-      # StackBlitz projects of the samples take their versions from both.
-      - name: Package versions in sync
-        run: |
-          npm run update:ig
-          git diff --exit-code -- package.json
-
       - name: Type check
         run: npm run check
 
-      # Samples are outside `astro check`. Their own tsconfigs cannot see the
-      # IG packages' types, so this checks them all with one shared config.
+      # Samples are outside `astro check`. This checks that sample folders hold
+      # no project files, then type-checks every sample with tsconfig.samples.json.
       - name: Type check samples
         run: npm run check:samples
 
