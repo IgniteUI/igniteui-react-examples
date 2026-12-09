@@ -1,7 +1,9 @@
 {
   // Type-checks every sample in one program; run through `npm run check:samples`.
-  // The add:sample tsconfig settings (see scripts/lib/templates.js), but not
-  // strict: the generated samples are not written for strict mode.
+  // samples/tsconfig.json extends it, so editors check sample files the same way.
+  // The compiler options are also each sample's StackBlitz tsconfig.json:
+  // scripts/generate-code-viewer.js copies them (see scripts/lib/templates.js).
+  // Not strict: the generated samples are not written for strict mode.
   "compilerOptions": {
     "target": "es2020",
     "lib": ["es2020", "dom", "dom.iterable"],

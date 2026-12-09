@@ -1,5 +1,5 @@
 {
-  "//": "Samples `npm run check:samples` skips, with the error each has. All are exported from igniteui-xplat-examples, so a fix made only here is lost at the next export: fix the source there, then remove the sample from this list.",
+  "//": "Samples `npm run check:samples` skips, with the error each has. Generated samples whose fix has to land in igniteui-xplat-examples: list a sample here only until the export brings the fix, then remove it.",
   "samples": {
     "grids/data-grid/column-resizing": "renders <DataGridColumnResizing/>; the component is GridColumnResizing",
     "grids/data-grid/row-selection": "root.render() without `const root = ReactDOM.createRoot(...)`",

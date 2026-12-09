@@ -1,0 +1,5 @@
+{
+  // Editors use the nearest tsconfig.json, so sample files get the same
+  // options as `npm run check:samples`. The root tsconfig.json excludes samples/.
+  "extends": "../tsconfig.samples.json"
+}

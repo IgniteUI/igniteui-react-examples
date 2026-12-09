@@ -2,14 +2,14 @@
 /**
  * check-samples.js: type-check every published sample in one TypeScript run.
  *
- * WHY not each sample's own tsconfig
- * ──────────────────────────────────
- * Most samples resolve modules with `moduleResolution: node`, which cannot
- * see the types the IG packages publish only through `exports`. Every IG
- * component then types as `any`, so a prop the component does not have, e.g.
- * <IgrColorPicker placeholder="…">, passes unnoticed. tsconfig.samples.json
- * checks all of them with bundler resolution instead; one program over every
- * sample takes well under a minute, where ~1000 `tsc -p` runs take an hour.
+ * WHY one program
+ * ───────────────
+ * Samples have no tsconfig of their own. tsconfig.samples.json checks all of
+ * them with bundler resolution, which sees the types the IG packages publish
+ * only through `exports`; one program over every sample takes well under a
+ * minute, where ~1000 `tsc -p` runs take an hour. The tsconfig.json the
+ * code-viewer generator writes for a sample's StackBlitz project uses the
+ * same compiler options.
  *
  * Any type error fails the check. Skipped: samples in lib/unpublished.json,
  * as everywhere else, and in lib/skip-type-check.json, generated samples

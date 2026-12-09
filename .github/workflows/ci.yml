@@ -34,18 +34,11 @@ jobs:
       - name: npm ci
         run: npm ci
 
-      # Sample package.json files must match scripts/lib/versions.js;
-      # a hand-edited version would silently drift from every other sample.
-      - name: Package versions in sync
-        run: |
-          npm run update:ig
-          git diff --exit-code -- package.json 'samples/**/package.json'
-
       - name: Type check
         run: npm run check
 
-      # Samples are outside `astro check`. Their own tsconfigs cannot see the
-      # IG packages' types, so this checks them all with one shared config.
+      # Samples are outside `astro check`. This checks that sample folders hold
+      # no project files, then type-checks every sample with tsconfig.samples.json.
       - name: Type check samples
         run: npm run check:samples
 
