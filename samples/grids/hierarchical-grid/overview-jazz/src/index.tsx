@@ -258,7 +258,7 @@ const awardTemplate = ({ cell }: IgrCellTemplateContext) => (cell.value
             {cell.value}
         </IgrChip>
     )
-    : <></>);
+    : <span className="award--none">No awards</span>);
 
 const formatTemplate = ({ cell }: IgrCellTemplateContext) => (
     <div className="format-chips">
