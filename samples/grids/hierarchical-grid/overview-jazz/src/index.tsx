@@ -53,6 +53,24 @@ for (const name of Object.keys(icons)) {
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
+/** The theme's colour variants of the style and award chips; Vocal Jazz and Nominated keep the default chip. */
+const chipVariants: Record<string, IgrChip['variant']> = {
+    'Afro Jazz': 'warning',
+    'Cool Jazz': 'primary',
+    'Latin Jazz': 'danger',
+    'Jazz Fusion': 'success',
+    'Grammy winner': 'warning',
+};
+
+/** The theme's colour variants of the status and song type dots. */
+const dotVariants: Record<string, IgrBadge['variant']> = {
+    'On Tour': 'success',
+    'In Studio': 'info',
+    'On Break': 'warning',
+    Vocal: 'success',
+    Instrumental: 'info',
+};
+
 /** "Nov 5 – Dec 19, 2026"; the start takes its own year when the tour runs into the next one. */
 function formatTourDates(start: Date, end: Date): string {
     const day = (date: Date) => `${MONTHS[date.getMonth()]} ${date.getDate()}`;
@@ -150,12 +168,12 @@ const artistTemplate = ({ cell }: IgrCellTemplateContext) => {
 };
 
 const styleTemplate = ({ cell }: IgrCellTemplateContext) => (
-    <IgrChip className="style-chip" data-style={cell.value} outlined tabIndex={-1}>{cell.value}</IgrChip>
+    <IgrChip className="style-chip" variant={chipVariants[cell.value]} outlined tabIndex={-1}>{cell.value}</IgrChip>
 );
 
 const statusTemplate = ({ cell }: IgrCellTemplateContext) => (
     <div className="status">
-        <IgrBadge className="status__dot" data-status={cell.value} dot aria-hidden="true" />
+        <IgrBadge className="status__dot" variant={dotVariants[cell.value]} dot aria-hidden="true" />
         <span className="status__text">{cell.value}</span>
     </div>
 );
@@ -253,7 +271,7 @@ const albumTemplate = ({ cell }: IgrCellTemplateContext) => {
 
 const awardTemplate = ({ cell }: IgrCellTemplateContext) => (cell.value
     ? (
-        <IgrChip className="award-chip" data-award={cell.value} outlined tabIndex={-1}>
+        <IgrChip className="award-chip" data-award={cell.value} variant={chipVariants[cell.value]} outlined tabIndex={-1}>
             <IgrIcon slot="prefix" name="star" collection="material" aria-hidden="true" />
             {cell.value}
         </IgrChip>
@@ -299,7 +317,7 @@ const titleTemplate = ({ cell }: IgrCellTemplateContext) => (
 
 const typeTemplate = ({ cell }: IgrCellTemplateContext) => (
     <div className="status">
-        <IgrBadge className="status__dot" data-type={cell.value} dot aria-hidden="true" />
+        <IgrBadge className="status__dot" variant={dotVariants[cell.value]} dot aria-hidden="true" />
         <span className="status__text">{cell.value}</span>
     </div>
 );
