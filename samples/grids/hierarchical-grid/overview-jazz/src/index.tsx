@@ -385,7 +385,7 @@ export default function HierarchicalGridOverviewJazz() {
                     className="jazz-grid"
                     data={jazzArtists}
                     primaryKey="ID"
-                    rowHeight={54}
+                    rowHeight={49}
                     allowFiltering
                     filterMode="excelStyleFilter"
                     moving
@@ -435,7 +435,7 @@ export default function HierarchicalGridOverviewJazz() {
                     <IgrRowIsland
                         childDataKey="Albums"
                         primaryKey="ID"
-                        rowHeight={54}
+                        rowHeight={49}
                         allowFiltering
                         filterMode="excelStyleFilter"
                         moving
@@ -463,7 +463,7 @@ export default function HierarchicalGridOverviewJazz() {
                         <IgrRowIsland
                             childDataKey="Songs"
                             primaryKey="ID"
-                            rowHeight={48}
+                            rowHeight={49}
                             allowFiltering
                             filterMode="excelStyleFilter"
                             moving
