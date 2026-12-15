@@ -27,6 +27,7 @@ import {
     IgrIcon,
     IgrIconButton,
     IgrLinearProgress,
+    IgrRating,
     registerIconFromText,
 } from 'igniteui-react';
 import { teamWorkload, WorkloadItem } from './TeamWorkloadData';
@@ -40,7 +41,12 @@ for (const [name, svg] of Object.entries(icons)) {
     registerIconFromText(name, svg, 'team-workload');
 }
 
-type RatingStar = 'full' | 'half' | 'empty';
+/** The theme's colour variants of the status dots. */
+const dotVariants: Record<string, IgrBadge['variant']> = {
+    Available: 'success',
+    'At capacity': 'warning',
+    Overloaded: 'danger',
+};
 
 /** "1 team", "3 teams". */
 function formatCount(count: number, noun: string): string {
@@ -94,10 +100,9 @@ function formatWeeklyHours(hours: number[]): string {
     return hours.join(', ');
 }
 
-/** The five stars of a rating rounded to a half. */
-function ratingStars(rating: number): RatingStar[] {
-    const halves = Math.round(rating * 2) / 2;
-    return [1, 2, 3, 4, 5].map((star) => (halves >= star ? 'full' : halves >= star - 0.5 ? 'half' : 'empty'));
+/** A rating rounded to a half star, as the design draws it. */
+function roundToHalf(rating: number): number {
+    return Math.round(rating * 2) / 2;
 }
 
 /** A bar's height in percent of the chart, which shows 0 to 150 % of the row's capacity. */
@@ -221,8 +226,8 @@ const nameTemplate = ({ cell }: IgrCellTemplateContext) => {
                     </IgrAvatar>
                 )}
             <div className="name__text">
-                <span className="name__primary">{item.Name}</span>
-                <span className="name__secondary">{item.Role ?? item.Details}</span>
+                <span className="name__primary ig-typography__subtitle-2">{item.Name}</span>
+                <span className="name__secondary ig-typography__caption">{item.Role ?? item.Details}</span>
             </div>
         </div>
     );
@@ -230,7 +235,7 @@ const nameTemplate = ({ cell }: IgrCellTemplateContext) => {
 
 const statusTemplate = ({ cell }: IgrCellTemplateContext) => (
     <div className="status">
-        <IgrBadge className="status__dot" data-status={cell.value} dot outlined aria-hidden="true" />
+        <IgrBadge className="status__dot" variant={dotVariants[cell.value]} dot outlined aria-hidden="true" />
         <span className="status__text">{cell.value}</span>
     </div>
 );
@@ -269,12 +274,7 @@ const weeklyHoursTemplate = ({ cell }: IgrCellTemplateContext) => {
 
 const performanceTemplate = ({ cell }: IgrCellTemplateContext) => (
     <div className="rating" role="img" aria-label={`Rated ${formatRating(cell.value)} out of 5`}>
-        {ratingStars(cell.value).map((star, index) => (
-            <span key={index} className="rating__star" data-star={star}>
-                <IgrIcon className="rating__outline" name="star_border" collection="team-workload" />
-                <IgrIcon className="rating__fill" name="star" collection="team-workload" />
-            </span>
-        ))}
+        <IgrRating className="rating__stars" value={roundToHalf(cell.value)} readOnly inert />
         <span className="rating__value" aria-hidden="true">{formatRating(cell.value)}</span>
     </div>
 );
