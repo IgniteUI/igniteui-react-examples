@@ -38,7 +38,7 @@ curl -s -o /dev/null -w "%{http_code}\n" \
 
 ## Sample styles
 
-When you write or review a sample's `src/index.css`, follow the [`igniteui-sample-styling`](.claude/skills/igniteui-sample-styling/SKILL.md) skill: a sample's CSS holds layout only, and its colors come from the theme the docs theme picker sets. The skill uses the Ignite UI theming MCP server, configured in `.vscode/mcp.json` for VS Code and in `.mcp.json` for Claude Code.
+When you write or review a sample's `src/index.css`, follow the [`igniteui-sample-styling`](.claude/skills/igniteui-sample-styling/SKILL.md) skill: a sample's CSS holds layout, and the colors that its design shows, each of them a variable of the theme palette. The skill uses the Ignite UI theming MCP server, configured in `.vscode/mcp.json` for VS Code and in `.mcp.json` for Claude Code.
 
 ## The sample contract
 

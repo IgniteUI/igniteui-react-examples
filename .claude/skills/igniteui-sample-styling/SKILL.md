@@ -114,11 +114,13 @@ igc-icon-button[variant="flat"] {
     --ig-flat-icon-button-hover-foreground: var(--ig-gray-700);
     --ig-flat-icon-button-focus-foreground: var(--ig-gray-700);
     --ig-flat-icon-button-focus-hover-foreground: var(--ig-gray-700);
+    --ig-flat-icon-button-active-foreground: var(--ig-gray-700);
 }
 ```
 
-The color goes through the icon button's own variables, with its hover and focus states (rule 5).
-`color` on `igc-icon-button` does not reach the icon: the button sets the icon's color itself.
+The color goes through the icon button's own variables, with its hover, focus and active states
+(rule 5). `color` on `igc-icon-button` does not reach the icon: the button sets the icon's color
+itself.
 
 ### 4. Layout may change by theme only when the theme changes what the sample can show
 
@@ -171,8 +173,8 @@ color that the palette does not have, use the nearest palette shade and report i
 Use the first of these that gives the design's color:
 
 1. The component's own option, such as `variant="success"` on a badge. It needs no CSS.
-2. The component's CSS variable, set to a palette variable, together with its hover and focus
-   variables.
+2. The component's CSS variable, set to a palette variable, together with its hover, focus and
+   active variables.
 3. `color` or `background` on the sample's own elements and icons.
 
 Gray shades invert in a dark theme, so one gray shade reads in both modes. The other families keep
@@ -263,7 +265,7 @@ Style components through `::part()` and their CSS variables. An `Igr` component 
 DOM, so select the `igc-` element and reach its markup through its parts. A descendant selector does
 not reach it. Look the variables up with `get_component_design_tokens`, and the parts in the
 `cssParts` of the `igc-` element in `node_modules/igniteui-webcomponents/custom-elements.json` or in
-its API reference, rather than guessing them, and set only layout through them.
+its API reference, rather than guessing them, and set only layout through the parts.
 
 Wrong: a descendant selector that cannot reach into the shadow DOM.
 
