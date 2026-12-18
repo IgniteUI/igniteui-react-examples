@@ -1,21 +1,23 @@
 name: Build and Deploy
 
+# Builds the React samples browser and hands it to IgniteUI/igniteui-actions, which deploys it to
+# S3 behind CloudFront: vnext to staging, master to production. A manual run ("Use workflow
+# from") builds and deploys the branch it runs on; other branches build but do not deploy.
+
 on:
   push:
     branches:
       - vnext
       - master
   workflow_dispatch:
-    inputs:
-      branch:
-        description: 'Branch to build and deploy (e.g. vnext)'
-        required: true
 
 permissions:
   contents: read
 
-env:
-  BRANCH_REF: ${{ github.event.inputs.branch && format('refs/heads/{0}', github.event.inputs.branch) || github.ref }}
+# One run per branch at a time, so a branch's pushes deploy in order.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build-and-deploy:
@@ -23,12 +25,12 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ env.BRANCH_REF }}
+          persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24.x
           cache: npm
@@ -63,35 +65,57 @@ jobs:
           # No source maps in the deployed site.
           NODE_ENV: production
 
-      - name: Package samples browser
+      # The deploy deletes from S3 whatever the build no longer has, so a broken build must not
+      # leave here. igniteui-actions checks it again before it uploads.
+      - name: Check the build produced the samples browser
         run: |
-          cd dist
-          zip -qr "${{ github.workspace }}/react-demos.zip" ./
+          test -f dist/index.html || { echo "::error::dist/index.html is missing"; exit 1; }
+          grep -q '/react-demos/' dist/index.html || { echo "::error::dist is not built for /react-demos/"; exit 1; }
+          echo "$(find dist -name '*.html' | wc -l) pages, $(find dist -type f | wc -l) files"
 
-      - name: Publish pipeline artifact
-        uses: actions/upload-artifact@v7
+      - name: Upload the site
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: react-demos-artifact
-          path: react-demos.zip
+          name: site-react-demos
+          path: dist
+          # igniteui-actions downloads it later, possibly after waiting for an earlier deploy.
+          retention-days: 7
+          if-no-files-found: error
+          include-hidden-files: true
+          # A re-run of this job finds the first attempt's artifact still on the run.
+          overwrite: true
 
-      - name: Trigger Deploy Workflow in IgniteUI Actions
-        uses: actions/github-script@v9
+      # Only vnext (staging) and master (production) deploy. igniteui-actions checks this run
+      # again (repository, workflow, branch, commit) and decides the S3 folder from the app name.
+      - name: Get a token for igniteui-actions
+        if: github.ref == 'refs/heads/vnext' || github.ref == 'refs/heads/master'
+        id: app-token
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
         with:
-          github-token: ${{ secrets.CLASSIC_PAT_GITHUB }}
+          client-id: ${{ secrets.IGNITEUI_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.IGNITEUI_GITHUB_APP_PRIVATE_KEY }}
+          owner: IgniteUI
+          repositories: igniteui-actions
+          # A dispatch needs only this; without it the token gets every permission the App has.
+          permission-contents: write
+
+      - name: Start the deploy in IgniteUI/igniteui-actions
+        if: github.ref == 'refs/heads/vnext' || github.ref == 'refs/heads/master'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          APP: react-demos
+        with:
+          github-token: ${{ steps.app-token.outputs.token }}
           script: |
             await github.rest.repos.createDispatchEvent({
               owner: 'IgniteUI',
               repo: 'igniteui-actions',
-              event_type: 'igniteui-samples-cd',
+              event_type: 'igniteui-samples-s3-cd',
               client_payload: {
-                calling_branch: "${{ env.BRANCH_REF }}",
-                repository: "${{ github.repository }}",
-                run_id: "${{ github.run_id }}",
-                artifact_name: "react-demos-artifact",
-                base_href: "react-demos",
-                submodule_dir: "react-demos",
-                ref: "${{ github.ref }}",
-                sha: "${{ github.sha }}",
-                branch: '${{ github.ref_name }}',
-              }
+                app: process.env.APP,
+                run_id: String(context.runId),
+                repository: context.repo.owner + '/' + context.repo.repo,
+                calling_branch: context.ref,
+                sha: context.sha,
+              },
             });
