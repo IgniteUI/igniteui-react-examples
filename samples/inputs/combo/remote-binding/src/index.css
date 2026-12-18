@@ -171,10 +171,19 @@
 }
 
 .log-result {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.25rem;
     color: var(--ig-gray-900);
     font-size: 0.6875rem;
     font-weight: 500;
     text-align: end;
+}
+
+/* The status code of a request: the small badge of the design. */
+.log-code {
+    --ig-size: var(--ig-size-small);
 }
 
 .log-detail {
